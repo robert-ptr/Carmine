@@ -1,169 +1,179 @@
-package carmine.compiler.passes;
+package carmine.compiler.passes
 
-import carmine.compiler.helpers.AstVisitor;
-import carmine.compiler.structures.*;
+import carmine.compiler.helpers.AstVisitor
+import carmine.compiler.structures.*
 
-class ConstantPropagator implements AstVisitor<Object> {
-    Environment varEnvironment = new Environment();
+class ConstantPropagator : AstVisitor<Any> {
+    var varEnvironment: Environment? = Environment()
 
-    public Object visitLiteralExpr(Expr.Literal expr) {
-        return expr.value;
-    }
+    override fun visitLiteralExpr(expr : Expr.Literal) : Any? = expr.objVal
 
-    public Object visitUnaryExpr(Expr.Unary expr) {
-        Object right = expr.right.accept(this);
+    override fun visitUnaryExpr(expr : Expr.Unary) : Any? {
+        val right = expr.right?.accept(this)
 
         if (right != null)
-            expr.right = new Expr.Literal(expr.getLine(), right);
+            expr.right = Expr.Literal(expr.line, right)
 
-        return null;
+        return null
     }
 
-    public Object visitBinaryExpr(Expr.Binary expr) {
-        Object left = expr.left.accept(this);
-        Object right = expr.right.accept(this);
+    override fun visitBinaryExpr(expr : Expr.Binary) : Any? {
+        val left = expr.left?.accept(this)
+        val right = expr.right?.accept(this)
 
         if (left != null)
-            expr.left = new Expr.Literal(expr.getLine(), left);
+            expr.left = Expr.Literal(expr.line, left)
         if (right != null)
-            expr.right = new Expr.Literal(expr.getLine(), right);
+            expr.right = Expr.Literal(expr.line, right)
 
-        return null;
+        return null
     }
 
-    public Object visitCallExpr(Expr.Call call) {
-        return null;
-    } // TO DO
-
-    public Object visitGroupExpr(Expr.Group group) {
-        group.expr.accept(this);
-
-        return null;
+    // TO DO: write the body of this function
+    override fun visitCallExpr(call : Expr.Call) : Any? {
+        return null
     }
 
-    public Object visitAssignmentExpr(Expr.Assignment assignment)
+    override fun visitGroupExpr(group : Expr.Group) : Any? {
+        group.expr?.accept(this)
+
+        return null
+    }
+
+    override fun visitAssignmentExpr(assignment : Expr.Assignment) : Any? {
+        assignment.right?.accept(this)
+
+        return null
+    }
+
+    // TO DO: test this function
+    override fun visitIdentifierExpr(identifier : Expr.Identifier) : Any? {
+        var varEnv : Environment? = varEnvironment
+
+        while (varEnv != null)
+        {
+            if (varEnv.contains(identifier.name))
+                return (varEnv.get(identifier.name) as Expr.Literal).objVal
+
+            varEnv = varEnv.getEnclosing()
+        }
+
+        return null
+    }
+
+    override fun visitForStmt(forStmt : Stmt.For ) : Any? {
+        forStmt.minValue?.accept(this)
+        forStmt.maxValue?.accept(this)
+        forStmt.body.accept(this)
+
+        return null
+    }
+
+    override fun visitWhileStmt(whileStmt : Stmt.While) : Any? {
+        whileStmt.condition?.accept(this)
+        whileStmt.body.accept(this)
+
+        return null
+    }
+
+    override fun visitIfStmt(ifStmt : Stmt.If) : Any? {
+        ifStmt.condition?.accept(this)
+        ifStmt.thenStmt.accept(this)
+
+        ifStmt.elseStmt?.accept(this)
+
+        return null
+    }
+
+    // TO DO: check this function again
+    override fun visitEnumStmt(enumStmt : Stmt.Enum) : Any? {
+
+        val newEnv = Environment()
+        newEnv.addEnclosing(varEnvironment)
+        varEnvironment = newEnv
+
+        for (expr in enumStmt.assignments) {
+            expr?.accept(this)
+            if (expr?.right is Expr.Literal)
+                varEnvironment?.getVariables()[expr.name.lexeme] = expr.right!! // maybe this could be cleaner
+
+        }
+
+        varEnvironment = varEnvironment?.getEnclosing()
+        return null
+    }
+
+    override fun visitConstFunctionStmt(varFunction : Stmt.VarFunction) : Any?
     {
-        assignment.right.accept(this);
+        val newEnv = Environment()
+        newEnv.addEnclosing(varEnvironment)
+        varEnvironment = newEnv
 
-        return null;
+        varFunction.statements.accept(this)
+
+        varEnvironment = varEnvironment?.getEnclosing()
+
+        return null
     }
 
-    @Override
-    public Object visitIdentifierExpr(Expr.Identifier identifier) {
-        Environment varEnv = varEnvironment;
+    override fun visitModuleFunctionStmt(moduleFunction : Stmt.ModuleFunction) : Any?
+    {
+        val newEnv = Environment()
+        newEnv.addEnclosing(varEnvironment)
+        varEnvironment = newEnv
 
-        while (varEnv != null) {
-            if (varEnvironment.contains(identifier.name))
-                return ((Expr.Literal) varEnvironment.get(identifier.name)).value;
+        moduleFunction.statements.accept(this)
 
-            varEnv = varEnv.getEnclosing();
-        }
+        varEnvironment = varEnvironment?.getEnclosing()
 
-        return null;
+        return null
     }
 
-    public Object visitForStmt(Stmt.For forStmt) {
-        forStmt.minValue.accept(this);
-        forStmt.maxValue.accept(this);
-        forStmt.body.accept(this);
+    // TO DO: write body for this function
+    override fun visitModuleExpr(module : Expr.Module) : Any? {
 
-        return null;
+        return null
     }
 
-    public Object visitWhileStmt(Stmt.While whileStmt) {
-        whileStmt.condition.accept(this);
-        whileStmt.body.accept(this);
-
-        return null;
-    }
-
-    public Object visitIfStmt(Stmt.If ifStmt) {
-        ifStmt.condition.accept(this);
-        ifStmt.thenStmt.accept(this);
-
-        if (ifStmt.elseStmt != null)
-            ifStmt.elseStmt.accept(this);
-
-        return null;
-    }
-
-    public Object visitEnumStmt(Stmt.Enum enumStmt) {
-        Environment newEnv = new Environment();
-        newEnv.addEnclosing(varEnvironment);
-        varEnvironment = newEnv;
-
-        for (var expr : enumStmt.assignments) {
-            expr.accept(this);
-            if (expr.right instanceof Expr.Literal)
-                varEnvironment.getVariables().put(expr.name.getLexeme(), expr.right);
-
-        }
-
-        varEnvironment = varEnvironment.getEnclosing();
-        return null;
-    }
-
-    public Object visitConstFunctionStmt(Stmt.VarFunction varFunction) {
-        Environment newEnv = new Environment();
-        newEnv.addEnclosing(varEnvironment);
-        varEnvironment = newEnv;
-
-        varFunction.statements.accept(this);
-
-        varEnvironment = varEnvironment.getEnclosing();
-        return null;
-    }
-
-    public Object visitModuleFunctionStmt(Stmt.ModuleFunction moduleFunction) {
-        Environment newEnv = new Environment();
-        newEnv.addEnclosing(varEnvironment);
-        varEnvironment = newEnv;
-
-        moduleFunction.statements.accept(this);
-
-        varEnvironment = varEnvironment.getEnclosing();
-        return null;
-    }
-
-    public Object visitModuleExpr(Expr.Module module) {
-        return null;
-    }
-
-    public Object visitVarExpr(Expr.Variable var) {
-        Environment env = varEnvironment;
-        while (env != null && !env.contains(var.getName())) {
-            env = (Environment) env.getEnclosing();
+    // TO DO: check this function again
+    override fun visitVarExpr(varExpr : Expr.Variable) : Any?
+    {
+        var env = varEnvironment
+        while (env != null && !env.contains(varExpr.name)) {
+            env = env.getEnclosing()
         }
 
         if (env != null)
-            throw new RuntimeException("Variable " + var.getName() + " is already defined.");
+            throw RuntimeException("Variable " + varExpr.name + " is already defined.")
 
-        var.assignment.accept(this);
+        varExpr.assignment.accept(this)
 
-        if (var.assignment.right instanceof Expr.Literal)
-            varEnvironment.put(var.getName().getLexeme(), var.assignment.right);
+        if (varExpr.assignment.right is Expr.Literal)
+            varEnvironment?.put(varExpr.name.lexeme, varExpr.assignment.right!!) // maybe this could be cleaner
 
-        return null;
+        return null
     }
 
-    public Object visitBlockStmt(Stmt.Block block) {
-        Environment newEnv = new Environment();
-        newEnv.addEnclosing(varEnvironment);
-        varEnvironment = newEnv;
+    override fun visitBlockStmt(block : Stmt.Block) : Any?
+    {
+        val newEnv = Environment()
+        newEnv.addEnclosing(varEnvironment)
+        varEnvironment = newEnv
 
-        for (Stmt stmt : block.statements) {
-            stmt.accept(this);
+        for (stmt in block.statements) {
+            stmt?.accept(this)
         }
 
-        varEnvironment = varEnvironment.getEnclosing();
+        varEnvironment = varEnvironment?.getEnclosing()
 
-        return null;
+        return null
     }
 
-    public Object visitExpressionStmt(Stmt.Expression expression) {
-        expression.expr.accept(this);
+    override fun visitExpressionStmt(expression : Stmt.Expression) : Any?
+    {
+        expression.expr?.accept(this)
 
-        return null;
+        return null
     }
 
 }

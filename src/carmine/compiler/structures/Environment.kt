@@ -1,6 +1,6 @@
-package carmine.compiler.structures;
+package carmine.compiler.structures
 
-import java.util.HashMap;
+import java.util.HashMap
 class Environment {
     private var enclosing : Environment? = null
     private val  variables = HashMap<String, Any>()
@@ -35,7 +35,7 @@ class Environment {
         throw RuntimeException("${token.line} Unknown variable: ${token.lexeme}")
     }
 
-    fun addEnclosing(enclosing : Environment)
+    fun addEnclosing(enclosing: Environment?)
     {
         this.enclosing = enclosing
     }
