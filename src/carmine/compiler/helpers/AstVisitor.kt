@@ -1,24 +1,24 @@
-package carmine.compiler.helpers;
+package carmine.compiler.helpers
 
-import carmine.compiler.structures.Expr;
-import carmine.compiler.structures.Stmt;
+import carmine.compiler.structures.Expr
+import carmine.compiler.structures.Stmt
 
-public interface AstVisitor<T> {
-    T visitLiteralExpr(Expr.Literal expr);
-    T visitUnaryExpr(Expr.Unary expr);
-    T visitBinaryExpr(Expr.Binary expr);
-    T visitCallExpr(Expr.Call call);
-    T visitGroupExpr(Expr.Group group);
-    T visitAssignmentExpr(Expr.Assignment assignment);
-    T visitModuleExpr(Expr.Module module);
-    T visitVarExpr(Expr.Variable var);
-    T visitIdentifierExpr(Expr.Identifier identifier);
-    T visitForStmt(Stmt.For forStmt);
-    T visitWhileStmt(Stmt.While whileStmt);
-    T visitIfStmt(Stmt.If ifStmt);
-    T visitEnumStmt(Stmt.Enum enumStmt);
-    T visitConstFunctionStmt(Stmt.VarFunction varFunction);
-    T visitModuleFunctionStmt(Stmt.ModuleFunction moduleFunction);
-    T visitBlockStmt(Stmt.Block block);
-    T visitExpressionStmt(Stmt.Expression expression);
+interface AstVisitor<T> {
+    fun visitLiteralExpr(expr : Expr.Literal ) : T
+    fun visitUnaryExpr(expr : Expr.Unary) : T
+    fun visitBinaryExpr(expr : Expr.Binary) : T
+    fun visitCallExpr(call : Expr.Call) : T
+    fun visitGroupExpr(group : Expr.Group) : T
+    fun visitAssignmentExpr(assignment : Expr.Assignment ) : T
+    fun visitModuleExpr(module : Expr.Module) : T
+    fun visitVarExpr(varExpr : Expr.Variable) : T
+    fun visitIdentifierExpr(identifier : Expr.Identifier) : T
+    fun visitForStmt(forStmt : Stmt.For) : T
+    fun visitWhileStmt(whileStmt : Stmt.While) : T
+    fun visitIfStmt(ifStmt : Stmt.If) : T
+    fun visitEnumStmt(enumStmt : Stmt.Enum) : T
+    fun visitConstFunctionStmt(varFunction : Stmt.VarFunction) : T
+    fun visitModuleFunctionStmt(moduleFunction : Stmt.ModuleFunction) : T
+    fun visitBlockStmt(block : Stmt.Block) : T
+    fun visitExpressionStmt(expression : Stmt.Expression) : T
 }

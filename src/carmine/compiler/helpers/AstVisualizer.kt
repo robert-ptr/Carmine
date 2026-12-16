@@ -1,347 +1,303 @@
-package carmine.compiler.helpers;
+package carmine.compiler.helpers
 
-import carmine.compiler.structures.*;
-import carmine.compiler.passes.Carmine;
+import carmine.compiler.structures.*
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import java.util.ArrayList
 
-import static carmine.compiler.passes.CarmineKt.variableEnvironment;
+class AstVisualizer : AstVisitor<Unit> {
+    companion object {
+        val environments = ArrayList<Environment>()
+    }
 
-public class AstVisualizer implements AstVisitor<Void> {
-    public static List<Environment> environments = new ArrayList<Environment>();
-    VisualizationMode mode = VisualizationMode.DEFAULT;
+    var mode = VisualizationMode.DEFAULT
 
-    private int tabSize = 0;
-    private int nodeId = 0;
-    private StringBuilder builder = new StringBuilder();
+    var tabSize = 0
+    var nodeId = 0
+    var builder = StringBuilder()
 
-    public static void printEnvironments() {
-        environments.add(variableEnvironment);
+    fun printEnvironments(env : Environment) {
+        environments.add(env)
 
-        for (Environment variableEnvironment : environments) {
-            System.out.println("environment");
-            HashMap<String, Object> variables = variableEnvironment.getVariables();
+        for (variableEnvironment in environments) {
+            println("environment")
+            val variables = variableEnvironment.getVariables()
 
-            for (String key : variables.keySet()) {
-                System.out.println(key + ": " + variables.get(key));
+            for ((key, value) in variables) {
+                println("$key: $value")
             }
         }
     }
 
-    public String visualizeAST(List<Stmt> statements, VisualizationMode mode) {
+    fun visualizeAST(statements : List<Stmt>, mode : VisualizationMode ) : String{
 
-        this.mode = mode;
+        this.mode = mode
 
         if (mode == VisualizationMode.DEFAULT)
-            builder.append("digraph AST {\n");
+            builder.append("digraph AST {\n")
 
-        for (Stmt stmt : statements)
+        for (stmt in statements)
         {
-            stmt.accept(this);
+            stmt.accept(this)
         }
 
         if (mode == VisualizationMode.DEFAULT)
-            builder.append("}\n");
-        return builder.toString();
+            builder.append("}\n")
+        return builder.toString()
     }
 
-    public void createNode(Expr expr)
+    fun createNode(expr : Expr)
     {
-        createNode(expr.toString());
+        createNode(expr.toString())
     }
 
-    public void createNode(Token expr)
+    fun createNode(expr : Token)
     {
-        createNode(expr.toString());
+        createNode(expr.toString())
     }
 
-    public void createNode(String expr)
+    fun createNode(expr : String)
     {
         if (mode == VisualizationMode.PRETTY_PRINT)
         {
-            for (int i = 0; i < tabSize; i++)
-                builder.append("\t");
-            builder.append("└──" + expr + "\n");
+            for (_ in 0 until tabSize)
+                builder.append("\t")
+            builder.append("└──$expr\n")
         }
         else
-            builder.append("node" + nodeId++ + "[label=\"" + expr + "\"];\n");
+            builder.append("node ${nodeId++} [label= \"$expr\" ];\n")
     }
 
-    public void createNode(Object obj)
+    fun createNode(obj : Any?)
     {
         if (mode == VisualizationMode.PRETTY_PRINT)
         {
-            for (int i = 0; i < tabSize; i++)
-                builder.append("\t");
-            builder.append("└──" + obj + "\n");
+            for (_ in 0 until tabSize)
+                builder.append("\t")
+            builder.append("└──$obj\n")
         }
         else
-            builder.append("node" + nodeId++ + "[label=\"" + obj + "\"];\n");
+            builder.append("node ${nodeId++} [label= \"$obj\" ];\n")
     }
 
-    public void createConnection(int id1, int id2)
+    fun createConnection(id1 : Int, id2 : Int)
     {
         if (mode == VisualizationMode.DEFAULT)
-            builder.append("node" + id1 + " -> " + "node" + id2 + ";\n");
+            builder.append("node$id1 -> node$id2;\n")
     }
 
-    @Override
-    public Void visitLiteralExpr(Expr.Literal expr) {
-        createNode(expr.value);
-
-        return null;
+    override fun visitLiteralExpr(expr : Expr.Literal) {
+        createNode(expr.objVal)
     }
 
-    @Override
-    public Void visitUnaryExpr(Expr.Unary expr) {
-        createNode(expr.operator);
-        tabSize++;
-        createConnection(nodeId - 1, nodeId);
-        expr.right.accept(this);
+    override fun visitUnaryExpr(expr : Expr.Unary) {
+        createNode(expr.op)
+        tabSize++
+        createConnection(nodeId - 1, nodeId)
+        expr.right?.accept(this)
 
-        tabSize--;
-        return null;
+        tabSize--
     }
 
-    @Override
-    public Void visitBinaryExpr(Expr.Binary expr) {
-        int initialId = nodeId;
-        createNode(expr.operator);
+    override fun visitBinaryExpr(expr : Expr.Binary) {
+        val initialId = nodeId
+        createNode(expr.op)
 
-        tabSize++;
-        createConnection(initialId, nodeId);
+        tabSize++
+        createConnection(initialId, nodeId)
 
-        expr.left.accept(this);
-        createConnection(initialId, nodeId);
-        expr.right.accept(this);
-        tabSize--;
-
-        return null;
+        expr.left?.accept(this)
+        createConnection(initialId, nodeId)
+        expr.right?.accept(this)
+        tabSize--
     }
 
-    @Override
-    public Void visitCallExpr(Expr.Call call) {
-        int initialId = nodeId;
+    override fun visitCallExpr(call : Expr.Call ) {
+        val initialId = nodeId
 
-        createNode(call.callee);
+        createNode(call.callee)
 
-        tabSize++;
-        for (Expr argument : call.arguments)
+        tabSize++
+        for (argument in call.arguments)
         {
-            createConnection(initialId, nodeId);
-            createNode(argument);
+            createConnection(initialId, nodeId)
+            createNode(argument)
         }
 
-        tabSize--;
-        return null;
+        tabSize--
     }
 
-    @Override
-    public Void visitGroupExpr(Expr.Group group) {
-        createNode("GROUP");
-        tabSize++;
-        createConnection(nodeId - 1, nodeId);
-        group.expr.accept(this);
-        tabSize--;
-
-        return null;
+    override fun visitGroupExpr(group : Expr.Group) {
+        createNode("GROUP")
+        tabSize++
+        createConnection(nodeId - 1, nodeId)
+        group.expr?.accept(this)
+        tabSize--
     }
 
-    @Override
-    public Void visitAssignmentExpr(Expr.Assignment assignment) {
-        createNode("ASSIGNMENT " + assignment.name);
-        createConnection(nodeId - 1, nodeId);
+    override fun visitAssignmentExpr(assignment : Expr.Assignment) {
+        createNode("ASSIGNMENT ${assignment.name}")
+        createConnection(nodeId - 1, nodeId)
         if (assignment.right != null) {
-            tabSize++;
-            assignment.right.accept(this);
-            tabSize--;
+            tabSize++
+            assignment.right!!.accept(this) // TO DO:check this
+            tabSize--
         }
-
-
-        return null;
     }
 
-    @Override
-    public Void visitIdentifierExpr(Expr.Identifier variable) {
-        createNode(variable.name);
+    override fun visitIdentifierExpr(identifier : Expr.Identifier) = createNode(identifier.name)
 
-        return null;
+    override fun visitForStmt(forStmt : Stmt.For) { // TO DO
+        val initialId = nodeId
+
+        createNode("FOR")
+        tabSize++
+        createConnection(initialId, nodeId)
+        forStmt.body.accept(this)
+
+        tabSize--
     }
 
-    @Override
-    public Void visitForStmt(Stmt.For forStmt) { // TO DO
-        int initialId = nodeId;
+    override fun visitWhileStmt(whileStmt : Stmt.While) {
+        val initialId = nodeId
 
-        createNode("FOR");
-        tabSize++;
-        createConnection(initialId, nodeId);
-        forStmt.body.accept(this);
+        createNode("WHILE")
+        tabSize++
+        createConnection(initialId, nodeId)
+        whileStmt.condition?.accept(this)
+        createConnection(initialId, nodeId)
+        whileStmt.body.accept(this)
 
-        tabSize--;
-        return null;
+        tabSize--
     }
 
-    @Override
-    public Void visitWhileStmt(Stmt.While whileStmt) {
-        int initialId = nodeId;
+    override fun visitIfStmt(ifStmt : Stmt.If) {
+        val initialId = nodeId
 
-        createNode("WHILE");
-        tabSize++;
-        createConnection(initialId, nodeId);
-        whileStmt.condition.accept(this);
-        createConnection(initialId, nodeId);
-        whileStmt.body.accept(this);
+        createNode("IF")
+        tabSize++
+        createConnection(initialId, nodeId)
+        ifStmt.condition?.accept(this)
 
-        tabSize--;
-        return null;
-    }
-
-    @Override
-    public Void visitIfStmt(Stmt.If ifStmt) {
-        int initialId = nodeId;
-
-        createNode("IF");
-        tabSize++;
-        createConnection(initialId, nodeId);
-        ifStmt.condition.accept(this);
-
-        createConnection(initialId, nodeId);
-        ifStmt.thenStmt.accept(this);
+        createConnection(initialId, nodeId)
+        ifStmt.thenStmt.accept(this)
 
         if (ifStmt.elseStmt != null) {
-            createConnection(initialId, nodeId);
-            ifStmt.elseStmt.accept(this);
+            createConnection(initialId, nodeId)
+            ifStmt.elseStmt.accept(this)
         }
 
-        tabSize--;
-        return null;
+        tabSize--
     }
 
-    @Override
-    public Void visitEnumStmt(Stmt.Enum enumStmt) {
-        int initialId = nodeId;
-        createNode("ENUM");
+    override fun visitEnumStmt(enumStmt : Stmt.Enum) {
+        val initialId = nodeId
+        createNode("ENUM")
 
-        tabSize++;
-        for (Expr assignment : enumStmt.assignments)
+        tabSize++
+        for (assignment in enumStmt.assignments)
         {
-            createConnection(initialId, nodeId);
-            assignment.accept(this);
+            createConnection(initialId, nodeId)
+            assignment?.accept(this)
         }
 
-        tabSize--;
-        return null;
+        tabSize--
     }
 
-    @Override
-    public Void visitConstFunctionStmt(Stmt.VarFunction varFunction)
+    override fun visitConstFunctionStmt(varFunction : Stmt.VarFunction)
     {
-        int initialId = nodeId;
-        createNode("CONST FUNC " + varFunction.name);
+        val initialId = nodeId
+        createNode("CONST FUNC " + varFunction.name)
 
-        tabSize++;
-        for (Token paramter : varFunction.parameters)
+        tabSize++
+        for (parameter in varFunction.parameters)
         {
-            createConnection(initialId, nodeId);
-            createNode(paramter);
+            createConnection(initialId, nodeId)
+            createNode(parameter)
         }
 
-        for (Token returnValue : varFunction.returnValues)
+        for (returnValue in varFunction.returnValues)
         {
-            createConnection(initialId, nodeId);
-            createNode(returnValue);
+            createConnection(initialId, nodeId)
+            createNode(returnValue)
         }
 
-        tabSize++;
-        createConnection(initialId, nodeId);
-        varFunction.statements.accept(this);
+        tabSize++
+        createConnection(initialId, nodeId)
+        varFunction.statements.accept(this)
 
-        tabSize-=2;
-        return null;
+        tabSize -= 2
     }
 
-    @Override
-    public Void visitModuleFunctionStmt(Stmt.ModuleFunction moduleFunction)
+    override fun visitModuleFunctionStmt(moduleFunction : Stmt.ModuleFunction)
     {
-        int initialId = nodeId;
-        createNode("MODULE FUNC " + moduleFunction.name);
+        val initialId = nodeId
+        createNode("MODULE FUNC " + moduleFunction.name)
 
-        tabSize++;
-        for (Token paramter : moduleFunction.parameters)
+        tabSize++
+        for (parameter in moduleFunction.parameters)
         {
-            createConnection(initialId, nodeId);
-            createNode(paramter);
+            createConnection(initialId, nodeId)
+            createNode(parameter)
         }
 
 
-        for (Token returnValue: moduleFunction.returnValues)
+        for (returnValue in moduleFunction.returnValues)
         {
-            createConnection(initialId, nodeId);
-            createNode(returnValue);
-        }
-        tabSize++;
-        createConnection(initialId, nodeId);
-        moduleFunction.statements.accept(this);
-
-        tabSize-=2;
-        return null;
-    }
-
-    @Override
-    public Void visitModuleExpr(Expr.Module module)
-    {
-        int initialId = nodeId;
-
-        createNode("MODULE " + module.getName());
-        tabSize++;
-        createConnection(initialId, nodeId);
-        module.assignment.accept(this);
-
-        tabSize--;
-        return null;
-    }
-
-    @Override
-    public Void visitVarExpr(Expr.Variable var) {
-        int initialId = nodeId;
-
-        createNode("VAR " + var.getName());
-        tabSize++;
-        createConnection(initialId, nodeId);
-        var.assignment.accept(this);
-
-        tabSize--;
-        return null;
-    }
-
-    @Override
-    public Void visitBlockStmt(Stmt.Block block)
-    {
-        int initialId = nodeId;
-        createNode("BLOCK");
-
-        tabSize++;
-        for (Stmt stmt : block.statements)
-        {
-            createConnection(initialId, nodeId);
-            stmt.accept(this);
+            createConnection(initialId, nodeId)
+            createNode(returnValue)
         }
 
-        tabSize--;
-        return null;
+        tabSize++
+        createConnection(initialId, nodeId)
+        moduleFunction.statements.accept(this)
+
+        tabSize -= 2
     }
 
-    @Override
-    public Void visitExpressionStmt(Stmt.Expression expression)
+    override fun visitModuleExpr(module : Expr.Module)
     {
-        createNode("EXPRESSION");
-        tabSize++;
-        createConnection(nodeId - 1, nodeId);
-        expression.expr.accept(this);
-        tabSize--;
+        val initialId = nodeId
 
-        return null;
+        createNode("MODULE ${module.name}")
+        tabSize++
+        createConnection(initialId, nodeId)
+        module.assignment.accept(this)
+
+        tabSize--
+    }
+
+    override fun visitVarExpr(varExpr : Expr.Variable) {
+        val initialId = nodeId
+
+        createNode("VAR ${varExpr.name}")
+        tabSize++
+        createConnection(initialId, nodeId)
+        varExpr.assignment.accept(this)
+
+        tabSize--
+    }
+
+    override fun visitBlockStmt(block : Stmt.Block)
+    {
+        val initialId = nodeId
+        createNode("BLOCK")
+
+        tabSize++
+        for (stmt in block.statements)
+        {
+            createConnection(initialId, nodeId)
+            stmt?.accept(this)
+        }
+
+        tabSize--
+    }
+
+    override fun visitExpressionStmt(expression : Stmt.Expression)
+    {
+        createNode("EXPRESSION")
+        tabSize++
+        createConnection(nodeId - 1, nodeId)
+        expression.expr?.accept(this)
+        tabSize--
     }
 }
