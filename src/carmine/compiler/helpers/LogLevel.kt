@@ -1,6 +1,6 @@
-package carmine.compiler.helpers;
+package carmine.compiler.helpers
 
-public enum LogLevel
+enum class LogLevel
 {
     INFO,
     WARN,

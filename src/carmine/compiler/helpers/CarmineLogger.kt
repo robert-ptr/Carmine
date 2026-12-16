@@ -1,45 +1,32 @@
-package carmine.compiler.helpers;
+package carmine.compiler.helpers
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.LoggerFactory
 
-import carmine.compiler.structures.Expr;
-import carmine.compiler.structures.Token;
+import carmine.compiler.structures.Expr
+import carmine.compiler.structures.Token
 
-public class CarmineLogger {
-    private static final Logger log = LoggerFactory.getLogger(CarmineLogger.class);
+object CarmineLogger {
+    private val log = LoggerFactory.getLogger(CarmineLogger::class.java)
 
-    public static void log(String message, LogLevel level)
+    fun log(message : String , level : LogLevel)
     {
-        switch (level)
+        when (level)
         {
-            case INFO:
-                log.info(message);
-                break;
-            case WARN:
-                log.warn(message);
-                break;
-            case ERROR:
-                log.error(message);
-                break;
-            case DEBUG:
-                log.debug(message);
-                break;
-            case TRACE:
-                log.trace(message);
-                break;
-            default:
-                System.err.println(message);
+            LogLevel.INFO -> log.info(message)
+            LogLevel.WARN -> log.warn(message)
+            LogLevel.ERROR -> log.error(message)
+            LogLevel.DEBUG -> log.debug(message)
+            LogLevel.TRACE -> log.trace(message)
         }
     }
 
-    public static void log(Token token, String message, LogLevel level)
+    fun log(token : Token , message : String, level : LogLevel)
     {
-        log(token.getLine() + " " + message, level);
+        log("${token.line}  $message", level)
     }
 
-    public static void log(Expr expr, String message, LogLevel level)
+    fun log(expr : Expr, message : String, level : LogLevel)
     {
-        log(expr.getLine() + " " + message, level);
+        log("${expr.line}  $message", level)
     }
 }

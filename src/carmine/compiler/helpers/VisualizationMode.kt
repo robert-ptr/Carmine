@@ -1,6 +1,6 @@
-package carmine.compiler.helpers;
+package carmine.compiler.helpers
 
-public enum VisualizationMode
+enum class VisualizationMode
 {
     DEFAULT,
     PRETTY_PRINT
