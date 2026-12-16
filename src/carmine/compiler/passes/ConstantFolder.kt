@@ -1,429 +1,354 @@
-package carmine.compiler.passes;
+package carmine.compiler.passes
 
-import carmine.compiler.helpers.AstVisitor;
-import carmine.compiler.helpers.CarmineLogger;
-import carmine.compiler.helpers.LogLevel;
-import carmine.compiler.structures.*;
+import carmine.compiler.helpers.AstVisitor
+import carmine.compiler.helpers.CarmineLogger
+import carmine.compiler.helpers.LogLevel
+import carmine.compiler.structures.*
+import kotlin.math.pow
 
-class ConstantFolder implements AstVisitor<Object>
+class ConstantFolder : AstVisitor<Any?>
 {
-    public boolean changeDetected = false;
-    Environment varEnvironment = new Environment();
+    //var changeDetected = false
+    var varEnvironment : Environment? = Environment()
 
-    boolean isTruthy(Object o)
-    {
-        if (o instanceof Integer)
-        {
-            if ((Integer) o == 0)
-                return false;
-            else
-                return true;
+    fun isTruthy(o : Any?): Boolean =
+        when (o) {
+            is Int -> o != 0
+            is Number -> o != 0.0
+            else -> false
         }
-        else if (o instanceof Number)
-        {
-            if (((Number)o).doubleValue() == 0)
-                return false;
-            else
-                return true;
-        }
-        else
-            return false;
-    }
 
-    @Override
-    public Object visitLiteralExpr(Expr.Literal expr)
-    {
-        return expr.value;
-    }
+    override fun visitLiteralExpr(expr : Expr.Literal) : Any? = expr.objVal
 
-    @Override
-    public Object visitIdentifierExpr(Expr.Identifier identifier)
-    {
-        Environment varEnv = varEnvironment;
+    override fun visitIdentifierExpr(identifier : Expr.Identifier) : Any? {
+        var varEnv = varEnvironment
 
         while (varEnv != null) {
-            if (varEnvironment.contains(identifier.name))
-                return ((Expr.Literal) varEnvironment.get(identifier.name)).value;
+            if (varEnv.contains(identifier.name))
+                return (varEnv.get(identifier.name) as Expr.Literal).objVal
 
-            varEnv = varEnv.getEnclosing();
+            varEnv = varEnv.getEnclosing()
         }
 
-        return null;
+        return null
     }
 
-    @Override
-    public Object visitUnaryExpr(Expr.Unary expr)
+    override fun visitUnaryExpr(expr : Expr.Unary) : Any?
     {
-        Object right = expr.right.accept(this);
+        val right = expr.right?.accept(this)
 
-        Token operator = expr.operator;
+        val operator = expr.op
 
-        if (right instanceof Integer)
+        if (right is Int)
         {
-            CarmineLogger.log(expr, "Right is of type Integer", LogLevel.DEBUG);
-            if (operator.getType() == TokenType.MINUS)
-                return -(Integer)right;
+            CarmineLogger.log(expr, "Right is of type Integer", LogLevel.DEBUG)
+            if (operator.type == TokenType.MINUS)
+                return -right
             else
-                CarmineLogger.log(expr, "Can't apply operator " + operator + " to " + right, LogLevel.ERROR);
+                CarmineLogger.log(expr, "Can't apply operator $operator to $right", LogLevel.ERROR)
         }
-        else if (right instanceof Number)
+        else if (right is Number)
         {
-            CarmineLogger.log(expr, "Right is of type Number", LogLevel.DEBUG);
-            if (operator.getType() == TokenType.MINUS)
-                return -((Number) right).doubleValue();
+            CarmineLogger.log(expr, "Right is of type Number", LogLevel.DEBUG)
+            if (operator.type == TokenType.MINUS)
+                return -right.toDouble()
             else
-                CarmineLogger.log(expr, "Can't apply operator " + operator + " to " + right, LogLevel.ERROR);
+                CarmineLogger.log(expr, "Can't apply operator $operator to $right", LogLevel.ERROR)
         }
-        else if (right instanceof Boolean)
+        else if (right is Boolean)
         {
-            CarmineLogger.log(expr, "Right is of type Boolean", LogLevel.DEBUG);
-            if (operator.getType() == TokenType.NOT)
-                return !((Boolean) right);
+            CarmineLogger.log(expr, "Right is of type Boolean", LogLevel.DEBUG)
+            if (operator.type == TokenType.NOT)
+                return !right
             else
-                CarmineLogger.log(expr, "Can't apply operator " + operator + " to " + right, LogLevel.ERROR);
+                CarmineLogger.log(expr, "Can't apply operator $operator to $right", LogLevel.ERROR)
         }
 
         if (right != null) {
-            CarmineLogger.log(expr, "Can't apply unary operator to non-const value.", LogLevel.ERROR);
-            return null;
+            CarmineLogger.log(expr, "Can't apply unary operator to non-const value.", LogLevel.ERROR)
+            return null
         }
-        CarmineLogger.log(expr, "Can't apply unary operator to non-const value.", LogLevel.WARN); // most likely an identifier
+        CarmineLogger.log(expr, "Can't apply unary operator to non-const value.", LogLevel.WARN) // most likely an identifier
 
-        return null;
+        return null
     }
 
-    @Override
-    public Object visitBinaryExpr(Expr.Binary expr)
+    override fun visitBinaryExpr(expr : Expr.Binary) : Any?
     {
-        Object obj1 = expr.left.accept(this);
-        Object obj2 = expr.right.accept(this);
+        val obj1 = expr.left?.accept(this)
+        val obj2 = expr.right?.accept(this)
 
         if (obj1 == null)
         {
             if (obj2 != null)
             {
-                expr.right = new Expr.Literal(expr.getLine(), obj2);
-                return null;
+                expr.right = Expr.Literal(expr.line, obj2)
+                return null
             }
 
-            CarmineLogger.log(expr, "obj1 and obj2 are null", LogLevel.DEBUG);
-            CarmineLogger.log(expr, "Can't apply binary operator to non-const value.", LogLevel.WARN);
-            return null;
+            CarmineLogger.log(expr, "obj1 and obj2 are null", LogLevel.DEBUG)
+            CarmineLogger.log(expr, "Can't apply binary operator to non-const value.", LogLevel.WARN)
+            return null
         }
 
         if (obj2 == null)
         {
-            expr.left = new Expr.Literal(expr.getLine(), obj1); // obj1 is not null otherwise the function would have returned null
+            expr.left = Expr.Literal(expr.line, obj1) // obj1 is not null otherwise the function would have returned null
 
-            CarmineLogger.log(expr, "Obj2 is null", LogLevel.DEBUG);
-            CarmineLogger.log(expr, "Can't apply binary operator to non-const value.", LogLevel.WARN);
-            return null;
+            CarmineLogger.log(expr, "Obj2 is null", LogLevel.DEBUG)
+            CarmineLogger.log(expr, "Can't apply binary operator to non-const value.", LogLevel.WARN)
+            return null
         }
 
-        Token operator = expr.operator;
+        val operator = expr.op
 
-        if (obj1 instanceof Integer && obj2 instanceof Integer)
+        if (obj1 is Int && obj2 is Int)
         {
-            CarmineLogger.log(expr, "obj1 and obj2 are of type Integer", LogLevel.DEBUG);
+            CarmineLogger.log(expr, "obj1 and obj2 are of type Integer", LogLevel.DEBUG)
 
-            Integer left = (Integer) obj1;
-            Integer right = (Integer) obj2;
-
-            switch (operator.getType()) {
-                case PLUS:
-                    return left + right;
-                case MINUS:
-                    return left - right;
-                case MUL:
-                    return left * right;
-                case DIV:
-                    return left / right;
-                case MOD:
-                    return left % right;
-                case EXP:
-                    return Math.pow(left, right);
-                case EQUAL:
-                    return left.equals(right);
-                case NOTEQUAL:
-                    return !left.equals(right);
-                case GREATER:
-                    return left > right;
-                case LESS:
-                    return left < right;
-                case GREATER_EQUAL:
-                    return left >= right;
-                case LESS_EQUAL:
-                    return left <= right;
-                default:
-                    CarmineLogger.log(expr, "Unknown binary operator: " + operator, LogLevel.ERROR);
-                    return null;
+            return when (operator.type) {
+                TokenType.PLUS -> obj1 + obj2
+                TokenType.MINUS -> obj1 - obj2
+                TokenType.MUL -> obj1 * obj2
+                TokenType.DIV -> obj1 / obj2
+                TokenType.MOD -> obj1 % obj2
+                TokenType.EXP -> obj1.toDouble().pow(obj2)
+                TokenType.EQUAL -> obj1 == obj2
+                TokenType.NOTEQUAL -> obj1 != obj2
+                TokenType.GREATER -> obj1 > obj2
+                TokenType.LESS -> obj1 < obj2
+                TokenType.GREATER_EQUAL -> obj1 >= obj2
+                TokenType.LESS_EQUAL -> obj1 <= obj2
+                else -> {
+                    CarmineLogger.log(expr, "Unknown binary operator: $operator", LogLevel.ERROR)
+                    null
+                }
             }
         }
-        else if (obj1 instanceof Number && obj2 instanceof Number) {
-            CarmineLogger.log(expr, "obj1 and obj2 are of type Number", LogLevel.DEBUG);
+        else if (obj1 is Number && obj2 is Number) {
+            CarmineLogger.log(expr, "obj1 and obj2 are of type Number", LogLevel.DEBUG)
 
-            Number left = (Number) obj1;
-            Number right = (Number) obj2;
-
-            switch (operator.getType()) {
-                case PLUS:
-                    return left.doubleValue() + right.doubleValue();
-                case MINUS:
-                    return left.doubleValue() - right.doubleValue();
-                case MUL:
-                    return left.doubleValue() * right.doubleValue();
-                case DIV:
-                    return left.doubleValue() / right.doubleValue();
-                case MOD:
-                    return left.doubleValue() % right.doubleValue();
-                case EXP:
-                    return Math.pow(left.doubleValue(), right.doubleValue());
-                case EQUAL:
-                    return left.equals(right);
-                case NOTEQUAL:
-                    return !left.equals(right);
-                case GREATER:
-                    return left.doubleValue() > right.doubleValue();
-                case LESS:
-                    return left.doubleValue() < right.doubleValue();
-                case GREATER_EQUAL:
-                    return left.doubleValue() >= right.doubleValue();
-                case LESS_EQUAL:
-                    return left.doubleValue() <= right.doubleValue();
-                default:
-                    CarmineLogger.log(expr, "Unknown binary operator: " + operator, LogLevel.ERROR);
-                    return null;
+            return when (operator.type) {
+                TokenType.PLUS -> obj1.toDouble() + obj2.toDouble()
+                TokenType.MINUS -> obj1.toDouble() - obj2.toDouble()
+                TokenType.MUL -> obj1.toDouble() * obj2.toDouble()
+                TokenType.DIV -> obj1.toDouble() / obj2.toDouble()
+                TokenType.MOD -> obj1.toDouble() % obj2.toDouble()
+                TokenType.EXP -> obj1.toDouble().pow(obj2.toDouble())
+                TokenType.EQUAL -> obj1 == obj2
+                TokenType.NOTEQUAL -> obj1 != obj2
+                TokenType.GREATER -> obj1.toDouble() > obj2.toDouble()
+                TokenType.LESS -> obj1.toDouble() < obj2.toDouble()
+                TokenType.GREATER_EQUAL -> obj1.toDouble() >= obj2.toDouble()
+                TokenType.LESS_EQUAL -> obj1.toDouble() <= obj2.toDouble()
+                else -> {
+                    CarmineLogger.log(expr, "Unknown binary operator: $operator", LogLevel.ERROR)
+                    null
+                }
             }
         }
-        else if (obj1 instanceof Boolean && obj2 instanceof Boolean)
+        else if (obj1 is Boolean || obj2 is Boolean)
         {
-            Boolean left = (Boolean)obj1;
-            Boolean right = (Boolean)obj2;
-            switch (operator.getType())
+            return when (operator.type)
             {
-                case EQUAL:
-                    return left.equals(right);
-                case NOTEQUAL:
-                    return !left.equals(right);
-                case OR:
-                    return left || right;
-                case AND:
-                    return left && right;
-                default:
-                    CarmineLogger.log(expr, "Unknown binary operator: " + operator, LogLevel.ERROR);
-                    return null;
+                TokenType.EQUAL -> obj1 == obj2
+                TokenType.NOTEQUAL -> obj1 != obj2
+                TokenType.OR -> isTruthy(obj1) || isTruthy(obj2)
+                TokenType.AND -> isTruthy(obj1) && isTruthy(obj2)
+                else -> {
+                    CarmineLogger.log(expr, "Unknown binary operator: $operator", LogLevel.ERROR)
+                    null
+                }
             }
         }
-        else if (obj1 instanceof Boolean || obj2 instanceof Boolean)
+//        else if (obj1 is Boolean || obj2 is Boolean)
+//        {
+//            switch (operator.getType()) {
+//                case EQUAL:
+//                    return isTruthy(obj1) == isTruthy(obj2);
+//                case NOTEQUAL:
+//                    return isTruthy(obj1) != isTruthy(obj2);
+//                default:
+//                    CarmineLogger.log(expr, "Unknown binary operator: " + operator, LogLevel.ERROR);
+//                    return null;
+//            }
+//        }
+        else if (obj1 is String && obj2 is String)
         {
-            switch (operator.getType()) {
-                case EQUAL:
-                    return isTruthy(obj1) == isTruthy(obj2);
-                case NOTEQUAL:
-                    return isTruthy(obj1) != isTruthy(obj2);
-                default:
-                    CarmineLogger.log(expr, "Unknown binary operator: " + operator, LogLevel.ERROR);
-                    return null;
-            }
-        }
-        else if (obj1 instanceof String && obj2 instanceof String)
-        {
-            String left = (String)obj1;
-            String right = (String)obj2;
-            switch (operator.getType())
+            return when (operator.type)
             {
-                case PLUS:
-                    return left + right;
-                case EQUAL:
-                    return left.equals(right);
-                case NOTEQUAL:
-                    return !left.equals(right);
-                default:
-                    CarmineLogger.log(expr, "Operator can't be used on strings: " + operator, LogLevel.ERROR);
-                    return null;
+                TokenType.PLUS -> obj1 + obj2
+                TokenType.EQUAL -> obj1 == obj2
+                TokenType.NOTEQUAL -> obj1 != obj2
+                else -> {
+                    CarmineLogger.log(expr, "Operator can't be used on strings: $operator", LogLevel.ERROR)
+                    null
+                }
 
             }
         }
-        else if (obj1 instanceof String && obj2 instanceof Double)
+        else if (obj1 is String && obj2 is Double)
         {
-            String left = (String)obj1;
-            Double right = (Double)obj2;
-
-            if (operator.getType() == TokenType.PLUS)
-                return left + right;
+            if (operator.type == TokenType.PLUS)
+                return obj1 + obj2
             else
             {
-                CarmineLogger.log(expr, "Operator can't be used on string and double: " + operator, LogLevel.ERROR);
-                return null;
+                CarmineLogger.log(expr, "Operator can't be used on string and double: $operator", LogLevel.ERROR)
+                return null
             }
         }
-        else if (obj1 instanceof Double && obj2 instanceof String)
+        else if (obj1 is Double && obj2 is String)
         {
-            Double left = (Double)obj1;
-            String right = (String)obj2;
-
-            if (operator.getType() == TokenType.PLUS)
-                return left + right;
+            if (operator.type == TokenType.PLUS)
+                return "" + obj1 + obj2
             else
             {
-                CarmineLogger.log(expr, "Operator can't be used on string and double: " + operator, LogLevel.ERROR);
-                return null;
+                CarmineLogger.log(expr, "Operator can't be used on string and double: $operator", LogLevel.ERROR)
+                return null
             }
         }
         else
         {
-            CarmineLogger.log(expr, "obj1 or obj2 are of wrong types", LogLevel.DEBUG);
-            CarmineLogger.log(expr, "Can't apply binary operator to non-const value.", LogLevel.ERROR);
-            return null;
+            CarmineLogger.log(expr, "obj1 or obj2 are of wrong types", LogLevel.DEBUG)
+            CarmineLogger.log(expr, "Can't apply binary operator to non-const value.", LogLevel.ERROR)
+            return null
         }
     }
 
-    @Override
-    public Object visitCallExpr(Expr.Call call) // TO DO
+    // TO DO: write function body
+    override fun visitCallExpr(call : Expr.Call) : Any?
     {
-        return null;
+        return null
     }
 
-    @Override
-    public Object visitGroupExpr(Expr.Group group)
-    {
-        return group.expr.accept(this);
-    }
+    override fun visitGroupExpr(group : Expr.Group) : Any? = group.expr?.accept(this)
 
-    @Override
-    public Object visitAssignmentExpr(Expr.Assignment assignment)
+    override fun visitAssignmentExpr(assignment : Expr.Assignment) : Any?
     {
-        Object right = assignment.right.accept(this);
+        val right = assignment.right?.accept(this)
         if (right != null)
-            assignment.right = new Expr.Literal(assignment.getLine(), right);
+            assignment.right = Expr.Literal(assignment.line, right)
 
-        return right;
+        return right
     }
 
-    @Override
-    public Object visitModuleExpr(Expr.Module module) {
-        return null;
+    override fun visitModuleExpr(module : Expr.Module) : Any?
+    {
+        return null
     }
 
-    @Override
-    public Object visitVarExpr(Expr.Variable var) {
-        Environment env = varEnvironment;
-        while (env != null && !env.contains(var.getName())) {
-            env = (Environment) env.getEnclosing();
+    // TO DO: check this function again
+    override fun visitVarExpr(varExpr : Expr.Variable) : Any?
+    {
+        var env = varEnvironment
+        while (env != null && !env.contains(varExpr.name)) {
+            env = env.getEnclosing()
         }
 
         if (env != null)
-            throw new RuntimeException("Variable " + var.getName() + " is already defined.");
+            throw RuntimeException("Variable ${varExpr.name} is already defined.")
 
-        var.assignment.accept(this);
+        varExpr.assignment.accept(this)
 
-        if (var.assignment.right instanceof Expr.Literal)
-            varEnvironment.put(var.getName().getLexeme(), var.assignment.right);
+        if (varExpr.assignment.right is Expr.Literal)
+            varEnvironment?.put(varExpr.name.lexeme, varExpr.assignment.right!!) // maybe this could be done differently
 
-        return null;
+        return null
     }
 
-    @Override
-    public Object visitForStmt(Stmt.For forStmt)
+    override fun visitForStmt(forStmt : Stmt.For) : Any?
     {
-        forStmt.minValue.accept(this);
-        forStmt.maxValue.accept(this);
-        forStmt.body.accept(this);
+        forStmt.minValue?.accept(this)
+        forStmt.maxValue?.accept(this)
+        forStmt.body.accept(this)
 
-        return null;
+        return null
     }
 
-    @Override
-    public Object visitWhileStmt(Stmt.While whileStmt)
+    override fun visitWhileStmt(whileStmt : Stmt.While) : Any?
     {
-        whileStmt.condition.accept(this);
-        whileStmt.body.accept(this); // this will evaluate all the expressions in the body
+        whileStmt.condition?.accept(this)
+        whileStmt.body.accept(this)
 
-        return null;
+        return null
     }
 
-    @Override
-    public Object visitIfStmt(Stmt.If ifStmt)
+    override fun visitIfStmt(ifStmt : Stmt.If) : Any?
     {
-        ifStmt.condition.accept(this);
-        ifStmt.thenStmt.accept(this);
+        ifStmt.condition?.accept(this)
+        ifStmt.thenStmt.accept(this)
 
-        if (ifStmt.elseStmt != null)
-            ifStmt.elseStmt.accept(this);
+        ifStmt.elseStmt?.accept(this)
 
-        return null;
+        return null
     }
 
-    @Override
-    public Object visitEnumStmt(Stmt.Enum enumStmt)
+    // TO DO: check this function again
+    override fun visitEnumStmt(enumStmt : Stmt.Enum) : Any?
     {
-        Environment newEnv = new Environment();
-        newEnv.addEnclosing(varEnvironment);
-        varEnvironment = newEnv;
+        val newEnv = Environment()
+        newEnv.addEnclosing(varEnvironment)
+        varEnvironment = newEnv
 
-        for (var expr : enumStmt.assignments) {
-            expr.accept(this);
-            if (expr.right instanceof Expr.Literal)
-                varEnvironment.getVariables().put(expr.name.getLexeme(), expr.right);
+        for (expr in enumStmt.assignments) {
+            expr?.accept(this)
+            if (expr?.right is Expr.Literal)
+                varEnvironment?.getVariables()?.put(expr.name.lexeme, expr.right!!) // maybe this could be done differently
 
         }
 
-        varEnvironment = varEnvironment.getEnclosing();
-        return null;
+        varEnvironment = varEnvironment?.getEnclosing()
+        return null
     }
 
-    @Override
-    public Object visitConstFunctionStmt(Stmt.VarFunction varFunction)
+    // TO DO: this function and the next have the same body, check if they can be merged
+    override fun visitConstFunctionStmt(varFunction : Stmt.VarFunction) : Any?
     {
-        Environment newEnv = new Environment();
-        newEnv.addEnclosing(varEnvironment);
-        varEnvironment = newEnv;
+        val newEnv = Environment()
+        newEnv.addEnclosing(varEnvironment)
+        varEnvironment = newEnv
 
-        varFunction.statements.accept(this);
+        varFunction.statements.accept(this)
 
-        varEnvironment = varEnvironment.getEnclosing();
-        return null;
+        varEnvironment = varEnvironment?.getEnclosing()
+        return null
     }
 
-
-    @Override
-    public Object visitModuleFunctionStmt(Stmt.ModuleFunction moduleFunction)
+    override fun visitModuleFunctionStmt(moduleFunction : Stmt.ModuleFunction) : Any?
     {
-        Environment newEnv = new Environment();
-        newEnv.addEnclosing(varEnvironment);
-        varEnvironment = newEnv;
+        val newEnv = Environment()
+        newEnv.addEnclosing(varEnvironment)
+        varEnvironment = newEnv
 
-        moduleFunction.statements.accept(this);
+        moduleFunction.statements.accept(this)
 
-        varEnvironment = varEnvironment.getEnclosing();
-        return null;
+        varEnvironment = varEnvironment?.getEnclosing()
+        return null
     }
 
-    @Override
-    public Object visitBlockStmt(Stmt.Block block)
+    override fun visitBlockStmt(block : Stmt.Block) : Any?
     {
-        Environment newEnv = new Environment();
-        newEnv.addEnclosing(varEnvironment);
-        varEnvironment = newEnv;
+        val newEnv = Environment()
+        newEnv.addEnclosing(varEnvironment)
+        varEnvironment = newEnv
 
-        for (Stmt stmt : block.statements) {
-            stmt.accept(this);
+        for (stmt in block.statements) {
+            stmt?.accept(this)
         }
 
-        varEnvironment = varEnvironment.getEnclosing();
+        varEnvironment = varEnvironment?.getEnclosing()
 
-        return null;
+        return null
     }
 
-    @Override
-    public Object visitExpressionStmt(Stmt.Expression expression)
+    override fun visitExpressionStmt(expression : Stmt.Expression) : Any?
     {
-        Object obj = expression.expr.accept(this); // if expr is an arithmetic expression, evaluate it and save it
-        if (obj instanceof Integer ||
-                obj instanceof Number ||
-                obj instanceof String)
-            expression.expr = new Expr.Literal(expression.expr.getLine(),obj);
+        val obj = expression.expr?.accept(this) // if expr is an arithmetic expression, evaluate it and save it
+        if (obj is Int ||
+                obj is Number ||
+                obj is String)
+            expression.expr = Expr.Literal(expression.expr!!.line,obj) // TO DO: check if '!!' can be removed
 
-        return null;
+        return null
     }
 }

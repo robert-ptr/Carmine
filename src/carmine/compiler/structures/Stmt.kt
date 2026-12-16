@@ -1,13 +1,13 @@
-package carmine.compiler.structures;
+package carmine.compiler.structures
 
-import carmine.compiler.helpers.AstVisitor;
+import carmine.compiler.helpers.AstVisitor
 
-import java.util.ArrayList;
+import java.util.ArrayList
 
 abstract class Stmt {
     abstract fun <T>  accept(visitor : AstVisitor<T>) : T
 
-    class Expression(val expr : Expr?) : Stmt() {
+    class Expression(var expr : Expr?) : Stmt() {
         override fun <T> accept(visitor: AstVisitor<T>): T {
             return visitor.visitExpressionStmt(this)
         }
@@ -55,6 +55,7 @@ abstract class Stmt {
         }
     }
 
+    // TO DO: check if varToken can be removed
     class For(val varToken : Token,
               val minValue : Expr?,
               val maxValue : Expr?,
