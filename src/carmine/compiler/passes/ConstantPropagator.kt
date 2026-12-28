@@ -3,7 +3,7 @@ package carmine.compiler.passes
 import carmine.compiler.helpers.AstVisitor
 import carmine.compiler.structures.*
 
-class ConstantPropagator : AstVisitor<Any> {
+class ConstantPropagator : AstVisitor<Any?> {
     var varEnvironment: Environment? = Environment()
 
     override fun visitLiteralExpr(expr : Expr.Literal) : Any? = expr.objVal

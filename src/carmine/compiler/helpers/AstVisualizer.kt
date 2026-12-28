@@ -28,7 +28,7 @@ class AstVisualizer : AstVisitor<Unit> {
         }
     }
 
-    fun visualizeAST(statements : List<Stmt>, mode : VisualizationMode ) : String{
+    fun visualizeAST(statements : List<Stmt?>, mode : VisualizationMode ) : String{
 
         this.mode = mode
 
@@ -37,7 +37,7 @@ class AstVisualizer : AstVisitor<Unit> {
 
         for (stmt in statements)
         {
-            stmt.accept(this)
+            stmt?.accept(this)
         }
 
         if (mode == VisualizationMode.DEFAULT)

@@ -8,6 +8,7 @@ import java.util.ArrayList
 class Parser(private val tokens : ArrayList<Token>)
 {
     private var current = 0
+    private var hadError = false
 
     private fun isAtEnd() : Boolean = peek().type == TokenType.EOF
 
