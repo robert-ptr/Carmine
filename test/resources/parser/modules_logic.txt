@@ -1,0 +1,13 @@
+module XOR(a, b) -> out
+{
+    out = (a or b) and not (a and b);
+}
+
+module NAND(a, b) -> out
+{
+    out = not (a and b);
+}
+
+module operand1 = 1;
+module operand2 = 0;
+module output = XOR(NAND(operand1, operand2), 1);
