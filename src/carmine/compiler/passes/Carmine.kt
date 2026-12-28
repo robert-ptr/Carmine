@@ -60,7 +60,14 @@ class Carmine {
             fun arity() : Int {
                 return 1
             }
-
+       /*
+    for (Stmt statement : statements) {
+        //statement.print();
+        //statement.evaluate();
+        //System.out.println();
+    }
+    //Debug.printEnvironments();
+     */
             @Override
             fun call(arguments : List<Any>) : Any?
             {
@@ -90,27 +97,9 @@ class Carmine {
         val parser = Parser(tokens)
 
         val statements = parser.parse()
-        /*
-    for (Stmt statement : statements) {
-        //statement.print();
-        //statement.evaluate();
-        //System.out.println();
-    }
-    //Debug.printEnvironments();
-     */
 
         if (!hadError) {
             val visualizer = AstVisualizer()
-            //Optimizer optimizer = new Optimizer(statements);
-
-            //optimizer.constantFolding();
-            //optimizer.constantPropagation(); // WIP
-            //optimizer.constantFolding();
-            //optimizer.constantPropagation(); // WIP
-            //optimizer.constantFolding();
-
-            //optimizer.loopUnrolling(); // WIP
-            //optimizer.deadCodeElimination(); // WIP
 
             val dotContent = visualizer.visualizeAST(statements, VisualizationMode.PRETTY_PRINT)
             println(dotContent)
