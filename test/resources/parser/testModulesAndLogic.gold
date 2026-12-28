@@ -1,0 +1,43 @@
+└──MODULE FUNC IDENTIFIER XOR
+	└──IDENTIFIER a
+	└──IDENTIFIER b
+	└──IDENTIFIER out
+		└──BLOCK
+			└──EXPRESSION
+				└──ASSIGNMENT IDENTIFIER out
+					└──AND and
+						└──GROUP
+							└──OR or
+								└──IDENTIFIER a
+								└──IDENTIFIER b
+						└──NOT not
+							└──GROUP
+								└──AND and
+									└──IDENTIFIER a
+									└──IDENTIFIER b
+└──MODULE FUNC IDENTIFIER NAND
+	└──IDENTIFIER a
+	└──IDENTIFIER b
+	└──IDENTIFIER out
+		└──BLOCK
+			└──EXPRESSION
+				└──ASSIGNMENT IDENTIFIER out
+					└──NOT not
+						└──GROUP
+							└──AND and
+								└──IDENTIFIER a
+								└──IDENTIFIER b
+└──EXPRESSION
+	└──MODULE IDENTIFIER operand1
+		└──ASSIGNMENT IDENTIFIER operand1
+			└──1
+└──EXPRESSION
+	└──MODULE IDENTIFIER operand2
+		└──ASSIGNMENT IDENTIFIER operand2
+			└──0
+└──EXPRESSION
+	└──MODULE IDENTIFIER output
+		└──ASSIGNMENT IDENTIFIER output
+			└──XOR
+				└──NAND ( + [operand1, operand2] + )
+				└──1

@@ -1,0 +1,31 @@
+└──ENUM
+	└──ASSIGNMENT IDENTIFIER MIN
+		└──PLUS +
+			└──5
+			└──3
+	└──ASSIGNMENT IDENTIFIER MAX
+		└──PLUS +
+			└──IDENTIFIER MIN
+			└──10
+└──EXPRESSION
+	└──PLUS +
+		└──3
+		└──7
+└──EXPRESSION
+	└──VAR IDENTIFIER b
+		└──ASSIGNMENT IDENTIFIER b
+			└──7
+└──EXPRESSION
+	└──VAR IDENTIFIER a
+		└──ASSIGNMENT IDENTIFIER a
+			└──PLUS +
+				└──GROUP
+					└──PLUS +
+						└──MINUS -
+							└──5
+						└──MUL *
+							└──3
+							└──GROUP
+								└──MINUS -
+									└──2
+				└──IDENTIFIER b

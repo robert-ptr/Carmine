@@ -1,0 +1,12 @@
+└──EXPRESSION
+	└──DIV /
+		└──GROUP
+			└──MINUS -
+				└──PLUS +
+					└──3
+					└──7
+				└──GROUP
+					└──MUL *
+						└──3
+						└──2
+		└──4

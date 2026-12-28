@@ -1,0 +1,84 @@
+└──ENUM
+	└──ASSIGNMENT IDENTIFIER MAX
+		└──10
+	└──ASSIGNMENT IDENTIFIER MIN
+		└──2
+	└──ASSIGNMENT IDENTIFIER MEDIUM
+		└──5
+└──EXPRESSION
+	└──VAR IDENTIFIER val
+		└──ASSIGNMENT IDENTIFIER val
+			└──null
+└──MODULE FUNC IDENTIFIER xor10
+	└──IDENTIFIER a
+	└──IDENTIFIER b
+	└──IDENTIFIER out
+		└──BLOCK
+			└──EXPRESSION
+				└──VAR IDENTIFIER i
+					└──ASSIGNMENT IDENTIFIER i
+						└──0
+			└──WHILE
+				└──LESS <
+					└──IDENTIFIER i
+					└──10
+				└──BLOCK
+					└──EXPRESSION
+						└──ASSIGNMENT IDENTIFIER out
+							└──AND and
+								└──GROUP
+									└──OR or
+										└──IDENTIFIER a
+										└──IDENTIFIER b
+								└──NOT not
+									└──GROUP
+										└──AND and
+											└──IDENTIFIER a
+											└──IDENTIFIER b
+					└──EXPRESSION
+						└──ASSIGNMENT IDENTIFIER i
+							└──PLUS +
+								└──IDENTIFIER i
+								└──1
+└──MODULE FUNC IDENTIFIER xorc
+	└──IDENTIFIER a
+	└──IDENTIFIER b
+	└──IDENTIFIER c
+	└──IDENTIFIER out
+		└──BLOCK
+			└──IF
+				└──GREATER >
+					└──PLUS +
+						└──3
+						└──4
+					└──5
+				└──BLOCK
+					└──EXPRESSION
+						└──ASSIGNMENT IDENTIFIER out
+							└──AND and
+								└──GROUP
+									└──OR or
+										└──IDENTIFIER a
+										└──IDENTIFIER b
+								└──NOT not
+									└──GROUP
+										└──AND and
+											└──IDENTIFIER a
+											└──IDENTIFIER b
+└──MODULE FUNC IDENTIFIER xor1
+	└──IDENTIFIER a
+	└──IDENTIFIER b
+	└──IDENTIFIER out
+		└──BLOCK
+			└──EXPRESSION
+				└──ASSIGNMENT IDENTIFIER out
+					└──AND and
+						└──GROUP
+							└──OR or
+								└──IDENTIFIER a
+								└──IDENTIFIER b
+						└──NOT not
+							└──GROUP
+								└──AND and
+									└──IDENTIFIER a
+									└──IDENTIFIER b

@@ -1,0 +1,32 @@
+└──EXPRESSION
+	└──VAR IDENTIFIER b
+		└──ASSIGNMENT IDENTIFIER b
+			└──PLUS +
+				└──MINUS -
+					└──3
+				└──DIV /
+					└──MUL *
+						└──7
+						└──8
+					└──GROUP
+						└──PLUS +
+							└──6
+							└──2
+└──EXPRESSION
+	└──VAR IDENTIFIER a
+		└──ASSIGNMENT IDENTIFIER a
+			└──MINUS -
+				└──MUL *
+					└──IDENTIFIER b
+					└──6
+				└──IDENTIFIER c
+└──EXPRESSION
+	└──VAR IDENTIFIER c
+		└──ASSIGNMENT IDENTIFIER c
+			└──78
+└──MODULE FUNC IDENTIFIER INV
+	└──IDENTIFIER out
+		└──BLOCK
+└──MODULE FUNC IDENTIFIER AND3
+	└──IDENTIFIER out
+		└──BLOCK

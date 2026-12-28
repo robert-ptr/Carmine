@@ -1,0 +1,31 @@
+enum
+{
+    MAX = 10,
+    MIN = 2,
+    MEDIUM = 5,
+};
+
+var val = null;
+
+module xor10(a, b) -> out
+{
+    var i = 0;
+    while i < 10
+    {
+        out = (a or b) and not (a and b);
+        i = i + 1;
+    }
+}
+
+module xorc(a, b, c) -> out
+{
+    if 3 + 4 > 5
+    {
+        out = (a or b) and not (a and b);
+    }
+}
+
+module xor1(a, b) -> out
+{
+    out = (a or b) and not (a and b);
+}
