@@ -1,2 +1,36 @@
+# Gradle
 .gradle/
 build/
+.kotlin/
+
+# Compiled output
+bin/
+out/
+*.class
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse
+.settings/
+.classpath
+.project
+
+# VS Code
+.vscode/
+
+# Junie / AI tooling
+.junie/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+hs_err_pid*
