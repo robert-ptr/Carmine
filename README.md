@@ -29,11 +29,11 @@ declaration → moduleStatement
             | enumStatement
             | statement ;
 
-moduleStatement → "module" IDENTIFIER "(" arguments ")" "->" arguments blockStatement ;
+moduleStatement → "module" IDENTIFIER "(" arguments ")" [ "->" arguments ] blockStatement ;
 
-varStatement → "var" IDENTIFIER "(" arguments ")" "->" arguments blockStatement ;
+varStatement → "var" IDENTIFIER "(" arguments ")" [ "->" arguments ] blockStatement ;
 
-enumStatement → "enum" IDENTIFIER "{" { assignment "," } "}" ";" ;
+enumStatement → "enum" [ IDENTIFIER ] "{" [ assignment { "," assignment } [ "," ] ] "}" ";" ;
 
 statement → ifStatement
           | whileStatement
@@ -43,22 +43,22 @@ statement → ifStatement
 
 blockStatement → "{" { statement } "}" ;
 
-ifStatement → "if" "(" expression ")" blockStatement [ "else" blockStatement ] ;
+ifStatement → "if" expression blockStatement [ "else" ( ifStatement | blockStatement ) ] ;
 
-whileStatement → "while" "(" expression ")" statement ;
+whileStatement → "while" expression statement ;
 
 forStatement → "for" "(" [ expressionStatement ] [ expression ] ";" [ expression ] ")" statement ;
 
 expressionStatement → expression ";" ;
 
-expression → "var" assignment 
-           | "module" assignment
+expression → "var" ( assignment | IDENTIFIER )
+           | "module" ( assignment | IDENTIFIER )
            | assignment
            | or ;
 
-or → and { "|" and } ;
+or → and { ( "|" | "or" ) and } ;
 
-and → equality { "&" equality } ;
+and → equality { ( "&" | "and" ) equality } ;
 
 equality → comparison { ( "!=" | "==" ) comparison } ;
 
@@ -66,9 +66,9 @@ comparison → term { ( ">" | "<" | ">=" | "<=" ) term } ;
 
 term → factor { ( "+" | "-" ) factor } ;
 
-factor → unary { ( "*" | "/" ) unary } ;
+factor → unary { ( "*" | "/" | "%" ) unary } ;
 
-unary → ( "!" | "-" ) unary
+unary → ( "!" | "not" | "-" ) unary
        | call ;
 
 call → primary [ "(" arguments ")" ] ;
@@ -86,7 +86,15 @@ arguments → [ expression { "," expression } ] ;
 
 assignment → IDENTIFIER "=" expression ;
 
-NUMBER → DIGIT+ [ "." DIGIT+ ] ;
+NUMBER → DECIMAL
+       | BINARY
+       | HEXADECIMAL ;
+
+DECIMAL → DIGIT+ [ "." DIGIT+ ] ;
+
+BINARY → "0b" ( "0" | "1" )+ ;
+
+HEXADECIMAL → "0X" ( DIGIT | "a" … "f" | "A" … "F" )+ ;
 
 STRING → "\"" { ALPHA | DIGIT | " " | SYMBOL }* "\"" ;
 
@@ -99,12 +107,17 @@ DIGIT → "0" … "9" ;
 SYMBOL → Any printable symbol excluding quotes and control characters ;
 ```
 
+Notes on the grammar:
+- `and`, `or` and `not` are syntactic sugar for `&`, `|` and `!`.
+- Parentheses around `if` and `while` conditions are optional, since `( expression )` is itself an expression.
+- Some parts of the grammar are not supported by the parser yet: the `!` operator (use `not`), indexing (`a[i]`), strings, decimal fractions (`1.5`), expressions as module/function parameters, and `for` loops.
+
 ## Usage
 
 To use the Carmine compiler on a script, provide the path to your source file as the first argument:
 
 ```bash
-java -jar carmine.jar <path-to-script>.car
+java -jar carmine.jar <path-to-script>.carm
 ```
 *(During development, you run the main class `carmine.compiler.passes.Carmine` with the script path as arguments).*
 
@@ -136,7 +149,7 @@ A robust top-down recursive descent parser. It continuously consumes tokens sequ
 - **Expression Hierarchy**: Enforces operator precedence tightly by cascading method calls (`assignment() -> or() -> and() -> equality() -> comparison() -> term() -> factor() -> unary() -> call() -> primary()`), storing operations in structured `Expr` components.
 - **Statement Support**: Distinguishes global declarations (modules, top-level variables, enumerations) versus scoped inner block `Stmt` code. 
 - **Error Recovery (Panic Mode)**: When an unexpected token triggers a `ParseError`, the parser initiates panic mode. A dedicated `errorAtCurrent()` routine logs the fault, drops further incorrect nodes, and loops forward until it reaches a valid statement boundary (like a `;`) to resynchronize the parser state, avoiding massive cascading error stacks across miswritten code blocks.
-- **Built-in Global Environment**: Implicit core mechanics, like basic functions (`print`, `and`, `or`), are mapped up-front inside a global `Environment` during runtime initialization.
+- **Built-in Global Environment**: Implicit core mechanics, like basic functions (`print`), are mapped up-front inside a global `Environment` during runtime initialization. `and` and `or` are not built-in functions: they are keywords, syntactic sugar for the `&` and `|` operators (e.g. `a and b` instead of `and(a, b)`).
 
 ### 3. Optimization & Passes (`passes/` directory)
 The compiler iterates via AST visitor passes (`AstVisitor.java`) to refine the code structure before finally translating it into logic gates/redstone. Key transformation passes include:
