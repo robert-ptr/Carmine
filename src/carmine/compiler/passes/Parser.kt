@@ -175,9 +175,9 @@ class Parser(private val tokens : ArrayList<Token>)
     }
 
     private fun unary() : Expr? {
-        if (match(TokenType.NOT) || match(TokenType.MINUS)) {
+        if(match(TokenType.NOT) || match(TokenType.MINUS)) {
             val op = previous()
-            val right = call()
+            val right = unary()
 
             return Expr.Unary(op, right)
         }
