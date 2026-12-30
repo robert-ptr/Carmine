@@ -2,26 +2,24 @@ package carmine.compiler.structures
 
 import carmine.compiler.helpers.AstVisitor
 
-import java.util.ArrayList
-
 abstract class Stmt {
     abstract fun <T>  accept(visitor : AstVisitor<T>) : T
 
-    class Expression(var expr : Expr?) : Stmt() {
+    class Expression(var expr : Expr) : Stmt() {
         override fun <T> accept(visitor: AstVisitor<T>): T {
             return visitor.visitExpressionStmt(this)
         }
     }
 
-    class Block(val statements : List<Stmt?>) : Stmt() {
+    class Block(val statements : List<Stmt>) : Stmt() {
         override fun <T> accept(visitor: AstVisitor<T>): T {
             return visitor.visitBlockStmt(this)
         }
     }
 
     class ModuleFunction(val name : Token,
-                         val parameters : List<Token?>,
-                         val returnValues : List<Token?>,
+                         val parameters : List<Token>,
+                         val returnValues : List<Token>,
                          val statements : Block) : Stmt() {
         override fun <T> accept(visitor: AstVisitor<T>): T {
             return visitor.visitModuleFunctionStmt(this)
@@ -29,27 +27,27 @@ abstract class Stmt {
     }
 
     class VarFunction(val name : Token,
-                      val parameters : List<Token?>,
-                      val returnValues : List<Token?>,
+                      val parameters : List<Token>,
+                      val returnValues : List<Token>,
                       val statements : Block) : Stmt() {
         override fun <T> accept(visitor: AstVisitor<T>): T {
             return visitor.visitConstFunctionStmt(this)
         }
     }
 
-    class Enum(val name : Token?, val assignments : ArrayList<Expr.Assignment?>) : Stmt() {
+    class Enum(val name : Token?, val assignments : List<Expr.Assignment>) : Stmt() {
         override fun <T> accept(visitor: AstVisitor<T>): T {
             return visitor.visitEnumStmt(this)
         }
     }
 
-    class If(val condition : Expr?, val thenStmt : Stmt, val elseStmt : Stmt?) : Stmt() {
+    class If(val condition : Expr, val thenStmt : Stmt, val elseStmt : Stmt?) : Stmt() {
         override fun <T> accept(visitor: AstVisitor<T>): T {
             return visitor.visitIfStmt(this)
         }
     }
 
-    class While(val condition : Expr?, val body : Stmt) : Stmt() {
+    class While(val condition : Expr, val body : Stmt) : Stmt() {
         override fun <T> accept(visitor: AstVisitor<T>): T {
             return visitor.visitWhileStmt(this)
         }

@@ -1,13 +1,13 @@
-package carmine.compiler.structures;
+package carmine.compiler.structures
 
-import carmine.compiler.helpers.AstVisitor;
+import carmine.compiler.helpers.AstVisitor
 
 abstract class Expr {
     abstract fun <T> accept(visitor : AstVisitor<T>) : T
 
     abstract val line : Int
 
-    class Binary(var left : Expr?, val op : Token, var right : Expr?) : Expr()
+    class Binary(var left : Expr, val op : Token, var right : Expr) : Expr()
     {
         override fun <T> accept(visitor : AstVisitor<T>) : T {
             return visitor.visitBinaryExpr(this)
@@ -22,7 +22,7 @@ abstract class Expr {
         }
     }
 
-    class Unary(val op : Token, var right : Expr?) : Expr()
+    class Unary(val op : Token, var right : Expr) : Expr()
     {
         override fun <T> accept(visitor : AstVisitor<T>) : T {
             return visitor.visitUnaryExpr(this)
@@ -66,7 +66,7 @@ abstract class Expr {
 
         override fun toString() : String
         {
-            return "module  + $assignment"
+            return "module $assignment"
         }
     }
 
@@ -84,7 +84,7 @@ abstract class Expr {
 
         override fun toString() : String
         {
-            return "variable  + $assignment"
+            return "variable $assignment"
         }
     }
 
@@ -115,7 +115,7 @@ abstract class Expr {
         }
     }
 
-    class Group(override val line : Int, var expr : Expr?) : Expr()
+    class Group(override val line : Int, var expr : Expr) : Expr()
     {
         override fun <T> accept(visitor : AstVisitor<T>) : T {
             return visitor.visitGroupExpr(this)
@@ -123,11 +123,11 @@ abstract class Expr {
 
         override fun toString() : String
         {
-            return "( + $expr + )"
+            return "($expr)"
         }
     }
 
-    class Call(override val line : Int, val callee : Expr?, val arguments : List<Expr?>) : Expr()
+    class Call(override val line : Int, val callee : Expr, val arguments : List<Expr>) : Expr()
     {
         /*
         @Override
@@ -162,7 +162,7 @@ abstract class Expr {
 
         override fun toString() : String
         {
-            return "$callee ( + $arguments + )"
+            return "$callee($arguments)"
         }
     }
 }

@@ -5,7 +5,6 @@ import carmine.compiler.structures.TokenType
 import carmine.compiler.helpers.CarmineLogger
 import carmine.compiler.helpers.LogLevel
 
-import java.util.ArrayList
 import java.util.HashMap
 
 class Scanner(private val code: String) {
@@ -190,7 +189,7 @@ class Scanner(private val code: String) {
         }
     }
 
-    fun scanTokens() : ArrayList<Token> {
+    fun scanTokens() : List<Token> {
         val tokens = ArrayList<Token>()
         while (!isAtEnd()) {
             val token = scanToken()

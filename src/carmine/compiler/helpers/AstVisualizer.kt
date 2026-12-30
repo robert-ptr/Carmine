@@ -2,8 +2,6 @@ package carmine.compiler.helpers
 
 import carmine.compiler.structures.*
 
-import java.util.ArrayList
-
 class AstVisualizer : AstVisitor<Unit> {
     companion object {
         val environments = ArrayList<Environment>()
@@ -93,7 +91,7 @@ class AstVisualizer : AstVisitor<Unit> {
         createNode(expr.op)
         tabSize++
         createConnection(nodeId - 1, nodeId)
-        expr.right?.accept(this)
+        expr.right.accept(this)
 
         tabSize--
     }
@@ -105,9 +103,9 @@ class AstVisualizer : AstVisitor<Unit> {
         tabSize++
         createConnection(initialId, nodeId)
 
-        expr.left?.accept(this)
+        expr.left.accept(this)
         createConnection(initialId, nodeId)
-        expr.right?.accept(this)
+        expr.right.accept(this)
         tabSize--
     }
 
@@ -130,7 +128,7 @@ class AstVisualizer : AstVisitor<Unit> {
         createNode("GROUP")
         tabSize++
         createConnection(nodeId - 1, nodeId)
-        group.expr?.accept(this)
+        group.expr.accept(this)
         tabSize--
     }
 
@@ -163,7 +161,7 @@ class AstVisualizer : AstVisitor<Unit> {
         createNode("WHILE")
         tabSize++
         createConnection(initialId, nodeId)
-        whileStmt.condition?.accept(this)
+        whileStmt.condition.accept(this)
         createConnection(initialId, nodeId)
         whileStmt.body.accept(this)
 
@@ -176,7 +174,7 @@ class AstVisualizer : AstVisitor<Unit> {
         createNode("IF")
         tabSize++
         createConnection(initialId, nodeId)
-        ifStmt.condition?.accept(this)
+        ifStmt.condition.accept(this)
 
         createConnection(initialId, nodeId)
         ifStmt.thenStmt.accept(this)
@@ -197,7 +195,7 @@ class AstVisualizer : AstVisitor<Unit> {
         for (assignment in enumStmt.assignments)
         {
             createConnection(initialId, nodeId)
-            assignment?.accept(this)
+            assignment.accept(this)
         }
 
         tabSize--
@@ -286,7 +284,7 @@ class AstVisualizer : AstVisitor<Unit> {
         for (stmt in block.statements)
         {
             createConnection(initialId, nodeId)
-            stmt?.accept(this)
+            stmt.accept(this)
         }
 
         tabSize--
@@ -297,7 +295,7 @@ class AstVisualizer : AstVisitor<Unit> {
         createNode("EXPRESSION")
         tabSize++
         createConnection(nodeId - 1, nodeId)
-        expression.expr?.accept(this)
+        expression.expr.accept(this)
         tabSize--
     }
 }
