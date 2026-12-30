@@ -29,9 +29,9 @@ declaration → moduleStatement
             | enumStatement
             | statement ;
 
-moduleStatement → "module" IDENTIFIER "(" arguments ")" [ "->" arguments ] blockStatement ;
+moduleStatement → "module" IDENTIFIER "(" [ parameters ] ")" [ "->" parameters ] blockStatement ;
 
-varStatement → "var" IDENTIFIER "(" arguments ")" [ "->" arguments ] blockStatement ;
+varStatement → "var" IDENTIFIER "(" [ parameters ] ")" [ "->" parameters ] blockStatement ;
 
 enumStatement → "enum" [ IDENTIFIER ] "{" [ assignment { "," assignment } [ "," ] ] "}" ";" ;
 
@@ -84,6 +84,8 @@ primary → "true"
 
 arguments → [ expression { "," expression } ] ;
 
+parameters → IDENTIFIER { "," IDENTIFIER } ;
+
 assignment → IDENTIFIER "=" expression ;
 
 NUMBER → DECIMAL
@@ -110,7 +112,7 @@ SYMBOL → Any printable symbol excluding quotes and control characters ;
 Notes on the grammar:
 - `and`, `or` and `not` are syntactic sugar for `&`, `|` and `!`.
 - Parentheses around `if` and `while` conditions are optional, since `( expression )` is itself an expression.
-- Some parts of the grammar are not supported by the parser yet: the `!` operator (use `not`), indexing (`a[i]`), strings, decimal fractions (`1.5`), expressions as module/function parameters, and `for` loops.
+- Some parts of the grammar are not supported by the parser yet: the `!` operator (use `not`), indexing (`a[i]`), strings, decimal fractions (`1.5`), and `for` loops.
 
 ## Usage
 

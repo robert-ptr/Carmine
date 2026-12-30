@@ -274,7 +274,12 @@ class Parser(private val tokens : ArrayList<Token>)
         val returnValues = ArrayList<Token?>()
         if (!check(TokenType.RPAREN)) {
             do {
-                params.add(advance())
+                val param = advance()
+
+                if (param.type == TokenType.IDENTIFIER)
+                    params.add(param)
+                else
+                    errorAtCurrent("Expected identifier.")
             } while(match(TokenType.COMMA))
         }
 
